@@ -1,14 +1,15 @@
 import React from 'react';
 import { Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SAMPLE_SESSIONS } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SessionDetails'>;
 
 export function SessionDetailsScreen({ route, navigation }: Props) {
   const { sessionId } = route.params;
-  const session = SAMPLE_SESSIONS.find((s) => s.id === sessionId);
+  const { data: sessions = [] } = useSessions();
+  const session = sessions.find((s) => s.id === sessionId);
 
   if (!session) {
     return (
@@ -21,7 +22,9 @@ export function SessionDetailsScreen({ route, navigation }: Props) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={[styles.banner, { backgroundColor: session.color }]}>
-        <Text style={styles.bannerInitial}>{session.subject.charAt(0).toUpperCase()}</Text>
+        <Text style={styles.bannerInitial}>
+          {session.subject.charAt(0).toUpperCase()}
+        </Text>
       </View>
 
       <View style={styles.body}>

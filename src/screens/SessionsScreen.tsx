@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   FlatList,
   Pressable,
@@ -12,8 +12,10 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SessionCard } from '@/components/SessionCard';
-import { SAMPLE_SESSIONS } from '@/data/sessions';
+import { StatusView } from '@/components/StatusView';
+import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
+import { useFilterStore } from '@/store/useFilterStore';
 import { Category } from '@/types/tutoring';
 import { filterSessions } from '@/utils/filterSessions';
 
@@ -28,24 +30,41 @@ const CATEGORIES: (Category | 'All')[] = [
 
 export function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<Category | 'All'>('All');
+  const { data: sessions = [], isLoading, isRefetching, error, refetch } = useSessions();
+
+  const query = useFilterStore((s) => s.query);
+  const category = useFilterStore((s) => s.category);
+  const setQuery = useFilterStore((s) => s.setQuery);
+  const setCategory = useFilterStore((s) => s.setCategory);
+  const clear = useFilterStore((s) => s.clear);
 
   const filtered = useMemo(
-    () => filterSessions(SAMPLE_SESSIONS, query, category),
-    [query, category]
+    () => filterSessions(sessions, query, category),
+    [sessions, query, category]
   );
+
+  const hasFilter = query.trim().length > 0 || category !== 'All';
+
+  if (isLoading) return <StatusView loading />;
+  if (error) return <StatusView error={error.message} onRetry={() => refetch()} />;
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search subject or tutor..."
-          placeholderTextColor="#9CA3AF"
-          value={query}
-          onChangeText={setQuery}
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search subject or tutor..."
+            placeholderTextColor="#9CA3AF"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {hasFilter && (
+            <Pressable style={styles.clearButton} onPress={clear}>
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
 
         <ScrollView
           horizontal
@@ -73,6 +92,8 @@ export function SessionsScreen() {
         data={filtered}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
+        refreshing={isRefetching}
+        onRefresh={refetch}
         ListHeaderComponent={
           <Text style={styles.count}>
             {filtered.length} session{filtered.length === 1 ? '' : 's'} this week
@@ -98,7 +119,9 @@ export function SessionsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F3F4F6' },
   header: { backgroundColor: '#1E1B4B', padding: 16, paddingTop: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchInput: {
+    flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     paddingHorizontal: 14,
@@ -106,6 +129,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#111827',
   },
+  clearButton: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  clearText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
   chipRow: { gap: 8, marginTop: 12, paddingRight: 8 },
   chip: {
     backgroundColor: 'rgba(255,255,255,0.15)',

@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { fetchSessions } from '@/services/sessionsApi';
-import { TutorSession } from '@/types/tutoring';
 
 export function useSessions() {
-  const [sessions, setSessions] = useState<TutorSession[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchSessions()
-      .then(setSessions)
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { sessions, loading };
+  return useQuery({
+    queryKey: ['sessions'],
+    queryFn: fetchSessions,
+    staleTime: 1000 * 60 * 5,
+  });
 }

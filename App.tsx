@@ -3,13 +3,15 @@ import { Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
-import { SAMPLE_SESSIONS } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 import { AppTabsParamList, RootStackParamList } from '@/navigation/types';
 import { BookSessionScreen } from '@/screens/BookSessionScreen';
 import { SessionDetailsScreen } from '@/screens/SessionDetailsScreen';
 import { SessionsScreen } from '@/screens/SessionsScreen';
 
+const queryClient = new QueryClient();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<AppTabsParamList>();
 
@@ -50,7 +52,9 @@ function AppTabs() {
   );
 }
 
-export default function App() {
+function RootNavigator() {
+  const { data: sessions = [] } = useSessions();
+
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -64,7 +68,7 @@ export default function App() {
           name="SessionDetails"
           component={SessionDetailsScreen}
           options={({ route }) => {
-            const match = SAMPLE_SESSIONS.find((s) => s.id === route.params.sessionId);
+            const match = sessions.find((s) => s.id === route.params.sessionId);
             return { title: match?.subject ?? 'Details' };
           }}
         />
@@ -75,5 +79,13 @@ export default function App() {
         />
       </Stack.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootNavigator />
+    </QueryClientProvider>
   );
 }
