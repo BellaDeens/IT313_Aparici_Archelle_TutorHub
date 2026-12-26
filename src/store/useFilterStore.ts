@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { Category } from ''@/types/tutoring;
+import { Category } from '@/types/tutoring';
 
 type FilterState = {
   query: string;
