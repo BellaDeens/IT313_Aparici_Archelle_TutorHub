@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   FlatList,
   Pressable,
@@ -13,11 +13,13 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SessionCard } from '@/components/SessionCard';
 import { StatusView } from '@/components/StatusView';
+import { useBookings } from '@/hooks/useBookings';
 import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
 import { useFilterStore } from '@/store/useFilterStore';
-import { Category } from '@/types/tutoring';
+import { Category, TutorSession } from '@/types/tutoring';
 import { filterSessions } from '@/utils/filterSessions';
+import { hasConflict } from '@/utils/hasConflict';
 
 const CATEGORIES: (Category | 'All')[] = [
   'All',
@@ -31,6 +33,7 @@ const CATEGORIES: (Category | 'All')[] = [
 export function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data: sessions = [], isLoading, isRefetching, error, refetch } = useSessions();
+  const { data: bookings = [] } = useBookings();
 
   const query = useFilterStore((s) => s.query);
   const category = useFilterStore((s) => s.category);
@@ -38,9 +41,39 @@ export function SessionsScreen() {
   const setCategory = useFilterStore((s) => s.setCategory);
   const clear = useFilterStore((s) => s.clear);
 
+  const bookedIds = useMemo(() => new Set(bookings.map((b) => b.session_id)), [bookings]);
+
+  const bookedSessions = useMemo(
+    () => sessions.filter((s) => bookedIds.has(s.id)),
+    [sessions, bookedIds]
+  );
+
   const filtered = useMemo(
     () => filterSessions(sessions, query, category),
     [sessions, query, category]
+  );
+
+  const handlePress = useCallback(
+    (sessionId: number) => {
+      navigation.navigate('SessionDetails', { sessionId });
+    },
+    [navigation]
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: TutorSession }) => {
+      const booked = bookedIds.has(item.id);
+      const conflict = !booked && hasConflict(item, bookedSessions) !== null;
+      return (
+        <SessionCard
+          session={item}
+          booked={booked}
+          hasConflict={conflict}
+          onPress={() => handlePress(item.id)}
+        />
+      );
+    },
+    [bookedIds, bookedSessions, handlePress]
   );
 
   const hasFilter = query.trim().length > 0 || category !== 'All';
@@ -102,15 +135,7 @@ export function SessionsScreen() {
         ListEmptyComponent={
           <Text style={styles.empty}>No sessions match your search.</Text>
         }
-        renderItem={({ item }) => (
-          <SessionCard
-            session={item}
-            booked={false}
-            onPress={() =>
-              navigation.navigate('SessionDetails', { sessionId: item.id })
-            }
-          />
-        )}
+        renderItem={renderItem}
       />
     </SafeAreaView>
   );
