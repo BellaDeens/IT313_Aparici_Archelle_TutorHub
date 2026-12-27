@@ -13,7 +13,7 @@ https://expo.dev/accounts/belladeens/projects/tutorhub/builds/27bfae7d-f9fe-4172
 
 | Login | Sessions | Book Session | My Bookings |
 | :---: | :---: | :---: | :---: |
-| ![Login Screen](./screenshots/login.png) | ![Sessions Screen](./screenshots/sessions.png) | ![Book Session Screen](./screenshots/book-session.png) | ![My Bookings Screen](./screenshots/my-bookings.png) |
+| ![Login Screen](https://drive.google.com/file/d/1ZLrIUTJ55G2c5UPZdpm0zIVVKaZOytDJ/view?usp=drive_link) | ![Sessions Screen](https://drive.google.com/file/d/16aVFqgpgnLGUKe2W_Ly_p_3nIMssbcVq/view?usp=sharing) | ![Book Session Screen](https://drive.google.com/file/d/1hNGrtWMkyQdnnIQ7mDJbFPioRBrHZd2_/view?usp=drive_link) | ![My Bookings Screen](https://drive.google.com/file/d/1iYDkJae4gXVkPQZBm2ql8w_kIwBieHA6/view?usp=drive_link) |
 
 ---
 
