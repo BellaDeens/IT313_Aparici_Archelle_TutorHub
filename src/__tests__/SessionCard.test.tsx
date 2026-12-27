@@ -1,67 +1,37 @@
 import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SessionsScreen } from '@/screens/SessionsScreen';
-import * as sessionsApi from '@/services/sessionsApi';
-import * as bookingsApi from '@/services/bookingsApi';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { SessionCard } from '@/components/SessionCard';
+import { TutorSession } from '@/types/tutoring';
 
-jest.mock('@/services/sessionsApi');
-jest.mock('@/services/bookingsApi');
+const sampleSession: TutorSession = {
+  id: 1,
+  subject: 'Data Structures',
+  tutor: 'Ana Cruz, BSIT 4',
+  category: 'Programming',
+  description: 'Linked lists, stacks, queues, and trees.',
+  day: 'Mon',
+  start_time: '15:00',
+  end_time: '16:30',
+  room: 'ICT Building, Lab 2',
+  lat: 8.4542,
+  lng: 124.6319,
+  seats: 5,
+  color: '#2563EB',
+};
 
-function renderWithProviders() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={client}>
-      <NavigationContainer>
-        <SessionsScreen />
-      </NavigationContainer>
-    </QueryClientProvider>
-  );
-}
-
-describe('SessionsScreen', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    (bookingsApi.fetchBookings as jest.Mock).mockResolvedValue([]);
+describe('SessionCard', () => {
+  it('renders subject and Booked badge when booked', async () => {
+    await render(<SessionCard session={sampleSession} booked onPress={jest.fn()} />);
+    expect(screen.getByText('Data Structures')).toBeTruthy();
+    expect(screen.getByText('Booked')).toBeTruthy();
   });
 
-  it('shows sessions when service resolves', async () => {
-    (sessionsApi.fetchSessions as jest.Mock).mockResolvedValue([
-      {
-        id: 1,
-        subject: 'Data Structures',
-        tutor: 'Ana Cruz',
-        category: 'Programming',
-        description: 'Trees',
-        day: 'Mon',
-        start_time: '15:00',
-        end_time: '16:30',
-        room: 'Lab 2',
-        lat: 8.4542,
-        lng: 124.6319,
-        seats: 5,
-        color: '#2563EB',
-      },
-    ]);
-
-    const { getByText } = renderWithProviders();
-    await waitFor(() => {
-      expect(getByText('Data Structures')).toBeTruthy();
-    });
-  });
-
-  it('shows error view when service rejects', async () => {
-    (sessionsApi.fetchSessions as jest.Mock).mockRejectedValue(
-      new Error('Network error')
+  it('calls onPress when tapped', async () => {
+    const onPress = jest.fn();
+    await render(
+      <SessionCard session={sampleSession} booked={false} onPress={onPress} />
     );
-
-    const { getByText } = renderWithProviders();
-    await waitFor(() => {
-      expect(getByText('Could not load data')).toBeTruthy();
-      expect(getByText('Retry')).toBeTruthy();
-    });
+    fireEvent.press(screen.getByText('Data Structures'));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });
